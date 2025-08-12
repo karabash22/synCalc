@@ -49,13 +49,16 @@
             button18 = new Button();
             button19 = new Button();
             button20 = new Button();
+            button21 = new Button();
             SuspendLayout();
             // 
             // textBox1
             // 
+            textBox1.Font = new Font("Segoe UI", 16F);
             textBox1.Location = new Point(35, 53);
             textBox1.Name = "textBox1";
-            textBox1.Size = new Size(484, 39);
+            textBox1.ReadOnly = true;
+            textBox1.Size = new Size(484, 64);
             textBox1.TabIndex = 0;
             // 
             // button1
@@ -258,11 +261,22 @@
             button20.UseVisualStyleBackColor = true;
             button20.Click += buttonMemoryRecallClick;
             // 
+            // button21
+            // 
+            button21.Location = new Point(35, 745);
+            button21.Name = "button21";
+            button21.Size = new Size(484, 84);
+            button21.TabIndex = 21;
+            button21.Text = "ChangeTheme";
+            button21.UseVisualStyleBackColor = true;
+            button21.Click += buttonChangeThemeClick;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(559, 765);
+            ClientSize = new Size(559, 841);
+            Controls.Add(button21);
             Controls.Add(button20);
             Controls.Add(button19);
             Controls.Add(button18);
@@ -313,5 +327,6 @@
         private Button button18;
         private Button button19;
         private Button button20;
+        private Button button21;
     }
 }

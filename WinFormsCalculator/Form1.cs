@@ -5,11 +5,12 @@ namespace WinFormsCalculator
 {
     public partial class Form1 : Form
     {
-        private string currentOperation = string.Empty;
-        private string memory = "0";
-        private string leftOperand = string.Empty;
-        private string rightOperand = string.Empty;
+        private double rightOperand = 0;
+        private double leftOperand = 0;
+        private string currentOperation = "";
         private bool clearInput = true;
+        private bool memoryUsed = false;
+        private bool darkTheme = false;
         public Form1()
         {
             InitializeComponent();
@@ -17,96 +18,138 @@ namespace WinFormsCalculator
 
         private void buttonDigitClick(object sender, EventArgs e)
         {
-            var curButton = (Button)sender;
-            
-            if (rightOperand == "0")
-            {
-                rightOperand = "";
-            }
+            Button button = (Button)sender;
 
-            if (clearInput == true)
+            if (textBox1.Text == "0" || clearInput)
             {
-                rightOperand = curButton.Text;
+                textBox1.Text = button.Text;
+                clearInput = false;
             }
             else
             {
-                rightOperand += curButton.Text;
+                textBox1.Text += button.Text;
             }
 
-            clearInput = false;
-
-            textBox1.Text = rightOperand;
+            rightOperand = double.Parse(textBox1.Text);
         }
 
 
         private void buttonClearClick(object sender, EventArgs e)
         {
-            textBox1.Text = string.Empty;
-            leftOperand = string.Empty;
-            rightOperand = string.Empty;
-            currentOperation = string.Empty;
+            textBox1.Text = "0";
+            rightOperand = 0;
+            leftOperand = 0;
+            currentOperation = "";
             clearInput = true;
         }
 
         private void buttonResultClick(object sender, EventArgs e)
         {
             calculate();
-            rightOperand = string.Empty;
+            clearInput = true;
         }
 
         private void buttonOperationClick(object sender, EventArgs e)
         {
-            var btn = (Button)sender;
-            
-            currentOperation = btn.Text;
-            calculate();
-    
+            Button button = (Button)sender;
+
+            if (!clearInput)
+            {
+                calculate();
+            }
+
+            currentOperation = button.Text;
+            leftOperand = rightOperand;
+            clearInput = true;
         }
 
         private void buttonMemoryPlusClick(object sender, EventArgs e)
         {
-            var dataTable = new DataTable();
-            buttonResultClick(sender, e);
-
-            var memoryNew = dataTable.Compute(memory + "+" + textBox1.Text, "").ToString();
-            memory = memoryNew;
+            leftOperand += rightOperand;
+            memoryUsed = true;
         }
 
         private void buttonMemoryMinusClick(object sender, EventArgs e)
         {
-            var dataTable = new DataTable();
-            buttonResultClick(sender, e);
-
-            var memoryNew = dataTable.Compute(memory + "-" + textBox1.Text, "").ToString();
-            memory = memoryNew;
+            leftOperand -= rightOperand;
+            memoryUsed = true;
         }
 
         private void buttonMemoryClearClick(object sender, EventArgs e)
         {
-            memory = "0";
+            memoryUsed = false;
         }
 
         private void buttonMemoryRecallClick(object sender, EventArgs e)
         {
-            textBox1.Text = memory;
+            if (memoryUsed)
+            {
+                textBox1.Text = leftOperand.ToString();
+                rightOperand = leftOperand;
+                clearInput = true;
+            }
         }
 
         private void calculate()
         {
-            clearInput = true;
-            if (rightOperand == string.Empty || leftOperand == string.Empty || currentOperation == string.Empty) {
-                return;
-            }
-
-            if (currentOperation == "/" && rightOperand == "0")
+            if (!clearInput)
             {
-                MessageBox.Show("Делить на ноль нельзя");
-                return;
+                if (rightOperand == 0 && currentOperation == "/")
+                {
+                    MessageBox.Show("На ноль делить нельзя");
+                }
+                var dataTable = new DataTable();
+                var computedValue = dataTable.Compute(leftOperand + currentOperation + rightOperand, "").ToString();
+                rightOperand = Double.Parse(computedValue);
+                textBox1.Text = rightOperand.ToString();
+                leftOperand = rightOperand;
             }
+        }
 
-            var dataTable = new DataTable();
-            textBox1.Text = dataTable.Compute(leftOperand + currentOperation + rightOperand, "").ToString();
-            leftOperand = textBox1.Text;
+        private void buttonChangeThemeClick(object sender, EventArgs e)
+        {
+            darkTheme = !darkTheme;
+
+            if (darkTheme)
+            {
+                // Темная тема
+                this.BackColor = Color.FromArgb(45, 45, 48);
+                this.ForeColor = Color.White;
+
+                foreach (Control control in this.Controls)
+                {
+                    if (control is Button)
+                    {
+                        control.BackColor = Color.FromArgb(70, 70, 70);
+                        control.ForeColor = Color.White;
+                    }
+                    else if (control is TextBox)
+                    {
+                        control.BackColor = Color.FromArgb(30, 30, 30);
+                        control.ForeColor = Color.White;
+                    }
+                }
+            }
+            else
+            {
+                // Светлая тема
+                this.BackColor = SystemColors.Menu;
+                this.ForeColor = SystemColors.ControlText;
+
+                foreach (Control control in this.Controls)
+                {
+                    if (control is Button)
+                    {
+                        control.BackColor = SystemColors.ControlLightLight;
+                        control.ForeColor = SystemColors.ControlText;
+                    }
+                    else if (control is TextBox)
+                    {
+                        control.BackColor = SystemColors.Menu;
+                        control.ForeColor = SystemColors.ControlText;
+                    }
+                }
+            }
         }
     }
 }
